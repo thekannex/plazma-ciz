@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Plazma Çiz</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ws:">
+<link rel="stylesheet" href="src/ui/stil.css"></head><body spellcheck="false">
+<header id="ust"></header>
+<nav id="sol" aria-label="Çizim araçları"><div id="araclar"></div><hr><div id="duzen"></div><hr><button id="parcaDugme" aria-haspopup="true"></button></nav>
+<div id="parcalar" class="acilir" hidden></div>
+<main id="alan"><canvas id="masa" aria-label="Çizim masası"></canvas><div id="olcu" hidden></div><div id="uyari" role="alert" hidden></div><div id="bildirim" role="status" hidden></div></main>
+<aside id="sag"><nav id="adimlar" aria-label="Adımlar"></nav><section id="secimPanel"></section><div id="gecis"><button id="yerleseGec">Yerleştir</button><button id="kesimeGec" class="ana">Kesime geç</button></div><section id="yerlesimPanel"></section><section id="kesimPanel"></section><section id="makinePanel"></section></aside>
+<footer><span id="konum"></span><span id="ipucu"></span><button id="izgara"></button><select id="izgaraBoy" aria-label="Izgara boyutu" title="Izgara boyutu"></select><button id="yakalaD"></button><span id="oran"></span><span id="surum"></span></footer>
+<div id="sagTik" class="acilir" role="menu" hidden></div><div id="etiket" role="tooltip" hidden></div>
+<dialog id="pencere"></dialog>
+<script src="motor/legacy/lib/clipperjs/clipper_unminified.js"></script>
+<script type="module" src="src/ui/uygulama.js"></script>
+</body></html>

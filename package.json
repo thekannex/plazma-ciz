@@ -1,0 +1,62 @@
+{
+  "name": "plazma-ciz",
+  "productName": "Plazma Çiz",
+  "version": "0.5.4",
+  "private": true,
+  "type": "module",
+  "main": "ana.cjs",
+  "description": "Plazma kesim: çizim, G-code ve makine tek ekranda",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "e2e": "node test/e2e.js",
+    "mac": "electron-builder --mac dmg --arm64",
+    "win": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "dejavu-fonts-ttf": "^2.37.3",
+    "electron": "^23.3.13",
+    "electron-builder": "^26.18.0",
+    "linkedom": "^0.18.15"
+  },
+  "dependencies": {
+    "opentype.js": "^2.0.2"
+  },
+  "build": {
+    "appId": "tr.plazma.ciz",
+    "productName": "Plazma Çiz",
+    "asar": false,
+    "npmRebuild": false,
+    "publish": null,
+    "directories": {
+      "output": "dist",
+      "buildResources": "varlik"
+    },
+    "files": [
+      "ana.cjs",
+      "onyukleme.cjs",
+      "dosya.cjs",
+      "ag.cjs",
+      "index.html",
+      "package.json",
+      "src/**/*",
+      "motor/**/*",
+      "varlik/DejaVu*",
+      "node_modules/opentype.js/**/*"
+    ],
+    "mac": {
+      "icon": "varlik/simge.icns",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSLocalNetworkUsageDescription": "Plazma makinesini ağda bulmak ve ona bağlanmak için."
+      },
+      "category": "public.app-category.graphics-design",
+      "artifactName": "PlazmaCiz-mac-arm64.${ext}"
+    },
+    "win": {
+      "icon": "varlik/simge.ico",
+      "artifactName": "PlazmaCiz-win-x64.${ext}"
+    }
+  }
+}

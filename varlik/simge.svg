@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="z" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33424f"/><stop offset="1" stop-color="#141c24"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7f9"/><stop offset="1" stop-color="#a9b6c1"/></linearGradient>
+    <linearGradient id="k" gradientUnits="userSpaceOnUse" x1="250" y1="760" x2="690" y2="420"><stop offset="0" stop-color="#d8481a"/><stop offset=".6" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffe9a8"/></linearGradient>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#c3ced7"/><stop offset="1" stop-color="#71808d"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffab45"/><stop offset=".5" stop-color="#ee7319"/><stop offset="1" stop-color="#b8480f"/></linearGradient>
+    <linearGradient id="m" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbe3b5"/><stop offset=".5" stop-color="#d79a4a"/><stop offset="1" stop-color="#8f5a1f"/></linearGradient>
+    <radialGradient id="p"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#d9f3ff"/><stop offset=".5" stop-color="#4fc3ff" stop-opacity=".6"/><stop offset="1" stop-color="#1e90ff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#z)"/>
+  <rect x="104" y="104" width="816" height="816" rx="182" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="8"/>
+  <!-- parça: flanş -->
+  <path fill="url(#c)" fill-rule="evenodd" d="M450 376a210 210 0 1 0 0 420a210 210 0 1 0 0-420zM450 500a86 86 0 1 1 0 172a86 86 0 1 1 0-172z"/>
+  <!-- kesim izi: torca kadar kesilmiş -->
+  <path d="M450 830A244 244 0 1 1 670.900 482.300" fill="none" stroke="#0b1117" stroke-width="56" stroke-linecap="round"/>
+  <path d="M450 830A244 244 0 1 1 670.900 482.300" fill="none" stroke="url(#k)" stroke-width="34" stroke-linecap="round"/>
+  <!-- torç -->
+  <circle cx="671" cy="482" r="165" fill="url(#p)"/>
+  <g transform="translate(671 470) rotate(28)">
+    <path d="M-20 -14L-30 -70H-50V-112H50V-70H30L20 -14z" fill="url(#m)"/>
+    <rect x="-68" y="-274" width="136" height="170" rx="20" fill="url(#t)"/>
+    <rect x="-68" y="-164" width="136" height="36" fill="url(#b)"/>
+  </g>
+  <circle cx="671" cy="482" r="26" fill="#fff"/>
+</svg>

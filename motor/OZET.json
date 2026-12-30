@@ -1,0 +1,15 @@
+{
+  "lib/threejs/three.min.js": "4e61060f019058ebd21c01502ded0b28d8875cc5dd3ea60fe7ea72f220def762",
+  "lib/clipperjs/clipper_unminified.js": "dd3cbac8ad886dbca4b2e633bf190de1a19831b37baacbdb620ad299c8f47410",
+  "workers/toolpath/worker/toolpathworker.js": "c9482058310fd03ea8d43a1ed411d586919962116681155679947a7797f0479c",
+  "js/plazma-geom.js": "2ac11de2d2d1a8e4f6bdff43cfc594356b134629d55c49185350a7dfd02f5881",
+  "js/advanced-cam-gcode.js": "5e398be9eaa92fc5416307e2ef32239ef71b2b7fe22178c0a5cb235c8a86beb3",
+  "js/plazma-leadio.js": "34ce7d2d97d9b0b3644537a8792891b60b7df79b3b24da6a2918ac28f021e646",
+  "js/plazma-material.js": "8528f513cbf930e0230db901aa89a8b952a2efc9b40110a783af127b04fefb96",
+  "js/plazma-joints.js": "c13691823df288c3960e8322d5968d8df595bacf8c3740d9cb557c8300a40715",
+  "js/plazma-ramp.js": "5d4d6b46ed557e1b2f0424dc2f20e12a65342ee276552908e81c70a13f13ca5c",
+  "js/plazma-arcs.js": "f953e60f3f344ed03445c2553046e595b27619fbecf027b615691b7a957c40cc",
+  "js/plazma-quality.js": "d56cc69a66158da885b29eda4ce7b042e6316f282f8527b6e4d787e225427e34",
+  "workers/plazma-nest/nest-engine.js": "6ae7ad63b0e9dc5a2c4df1b9d04100c78fc817ed75d90f117dc184b74f44ca3a",
+  "tablet/interp.js": "321cb41cfa2c626a42222fd7ccfaa768f20ad6a47db49417cfb330a9175bd69c"
+}

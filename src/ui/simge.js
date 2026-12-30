@@ -1,0 +1,30 @@
+// Çizim programlarında alışılmış simgeler (24×24, çizgi). İçi dolu kareler: tutamak noktaları.
+const n = (x, y) => `<rect x="${x - 2}" y="${y - 2}" width="4" height="4" fill="currentColor" stroke="none"/>`;
+const S = {
+  sec: '<path d="M6 3l12 10.5-5.6.6 3.2 6-2.4 1.2-3.1-6.1L6 19z" fill="currentColor"/>',
+  line: '<path d="M5 19L19 5"/>' + n(5, 19) + n(19, 5),
+  rect: '<path d="M4 6h16v12H4z"/>' + n(4, 6) + n(20, 18),
+  circle: '<circle cx="12" cy="12" r="8.5"/><path d="M12 12l6-6"/>' + n(12, 12),
+  slot: '<rect x="2.5" y="7.5" width="19" height="9" rx="4.5"/>' + n(7, 12) + n(17, 12),
+  arc: '<path d="M4 17A8.2 8.2 0 0 1 20 17"/>' + n(4, 17) + n(20, 17) + n(12, 10.6),
+  text: '<path d="M5 7V4.5h14V7M12 4.5v15M9 19.5h6"/>',
+  kirp: '<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M8.4 8L20 17M8.4 16L20 7"/>',
+  yuvarla: '<path d="M4 20V13A9 9 0 0 1 13 4h7"/><path d="M4 9V4h5" stroke-dasharray="2 2"/>',
+  parca: '<rect x="3.5" y="3.5" width="7" height="7"/><circle cx="17" cy="7" r="3.6"/><path d="M3.5 20.5v-7h3.2v3.8h3.8v3.2z"/><path d="M13.5 20.5h7v-7z"/>',
+  flans: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.4"/><g fill="currentColor" stroke="none"><circle cx="12" cy="5.8" r="1.2"/><circle cx="12" cy="18.2" r="1.2"/><circle cx="5.8" cy="12" r="1.2"/><circle cx="18.2" cy="12" r="1.2"/></g>',
+  plaka: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><circle cx="7" cy="9" r="1.3"/><circle cx="17" cy="9" r="1.3"/><circle cx="7" cy="15" r="1.3"/><circle cx="17" cy="15" r="1.3"/>',
+  berkitme: '<path d="M4 20V7.5L7.5 4 20 16.5V20z"/>', kosebent: '<path d="M5 4h6v10h9v6H5z"/>',
+  yeni: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>', ac: '<path d="M3 19V5h6l2 2.5h8V10M3 19l3.2-9H22l-3.2 9z"/>',
+  kaydet: '<path d="M4 4h13l3 3v13H4zM8 4v5h7V4M7.5 20v-7h9v7"/>',
+  geri: '<path d="M8.5 5L4 9.5 8.5 14M4 9.5h10a5.5 5.5 0 0 1 0 11H9"/>', yinele: '<path d="M15.5 5L20 9.5 15.5 14M20 9.5H10a5.5 5.5 0 0 0 0 11h5"/>',
+  kes: '<circle cx="7" cy="18" r="2.6"/><circle cx="17" cy="18" r="2.6"/><path d="M8.3 15.7L16 3M15.7 15.7L8 3"/>',
+  kopyala: '<rect x="8.5" y="8.5" width="12" height="12" rx="1.5"/><path d="M15.5 8.5v-5h-12v12h5"/>', yapistir: '<path d="M8 4.5H5v16h14v-16h-3"/><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M8.5 12h7M8.5 16h7"/>',
+  cogalt: '<rect x="8.5" y="8.5" width="12" height="12" rx="1.5"/><path d="M15.5 8.5v-5h-12v12h5M14.5 11.5v6M11.5 14.5h6"/>', sil: '<path d="M4 6.5h16M9 6.5V4h6v2.5M6 6.5L7 21h10l1-14.5M10 10.5v6.5M14 10.5v6.5"/>',
+  don: '<path d="M5 9a8 8 0 1 1-1 6"/><path d="M4 3.5V9.5h6"/>',
+  ax: '<path d="M12 3v18" stroke-dasharray="2.5 2"/><path d="M9 6v12H2.5z"/><path d="M15 6v12h6.5z" fill="currentColor"/>', ay: '<path d="M3 12h18" stroke-dasharray="2.5 2"/><path d="M6 15h12v6.5z"/><path d="M6 9h12V2.5z" fill="currentColor"/>',
+  yakin: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21M7.5 10.5h6M10.5 7.5v6"/>', uzak: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21M7.5 10.5h6"/>',
+  sigdir: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8" y="8.5" width="8" height="7"/>',
+  izgara: '<path d="M4 4h16v16H4zM9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>', yakala: '<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3zM6 7h4M14 7h4"/>',
+  recete: '<path d="M4 5h16v14H4zM4 9.7h16M4 14.3h16M10 5v14"/>', makine: '<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.4"/><circle cx="8.5" cy="17" r="2.4"/>',
+};
+export const simge = (ad) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${S[ad]}</svg>`;
