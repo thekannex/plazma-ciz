@@ -46,6 +46,7 @@ footer{gap:10px!important;padding:0 10px!important}footer button{border:0;paddin
 [data-adim="2"] #kesimPanel,[data-adim="3"] #makinePanel,[data-adim="4"] #yerlesimPanel{display:flex}body:not([data-adim="1"]) :is(#secimPanel,#gecis){display:none}
 .ust{flex:1;min-height:0;overflow:auto;padding:12px}.altlik{flex:none;border-top:1px solid #d5dbe1;padding:10px 12px;max-height:62%;overflow:auto}.altlik:empty{display:none}.altlik>button,.ust>button,#sac{width:100%;margin-top:6px;padding:9px}.altlik p{margin:6px 0}
 .ay{display:grid;grid-template-columns:1fr 84px 42px;align-items:center;gap:6px;margin:4px 0}.ay input{width:100%;text-align:right}.ay select{grid-column:2/4;width:100%;padding:6px}.ay i{font-style:normal;color:#5a6570;font-size:12px}
+.ay.yon{grid-template-columns:62px 1fr}.ay.yon select{grid-column:2}
 .ay.degisti{background:#fff4e6;border-radius:7px;margin:4px -6px;padding:3px 6px}.ay.degisti input,.ay.degisti select{border-color:#d08a2b;font-weight:600}.ay small{grid-column:1/4;color:#7a4b08}.ay small button{border:0;background:none;padding:0 2px;text-decoration:underline;color:#0f4c9c}
 summary{cursor:pointer;font-size:12px;font-weight:600;color:#5a6570;margin:14px 0 6px}.iki{display:flex;gap:6px;margin-top:6px}.iki>*{flex:1}
 .durum{display:flex;align-items:center;gap:8px}.durum b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rozet{border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:600;background:#e4e9ee}.rozet.iyi{background:#d9f2e2;color:#14613a}.rozet.is{background:#ffe6cf;color:#8a3a05}.rozet.kotu{background:#fbdcdc;color:#8f1717}
@@ -82,6 +83,7 @@ dialog.serbest.genis{width:640px}.defter{border-bottom:1px solid #e4e9ee;padding
 
 /* 2 Yerleşim */
 .parca{display:grid;grid-template-columns:1fr 62px 32px;align-items:center;gap:6px;margin:4px 0}.parca span{min-width:0;overflow-wrap:anywhere}.parca small,.artik small{display:block;color:#5a6570}.parca input{width:100%;text-align:right}.parca i,.sacBoy i{font-style:normal;color:#5a6570;font-size:12px}
+.parcaK{margin:6px 0 10px}.parcaK .onay{margin:2px 0;font-size:13px;color:#5a6570}.parca input:disabled{opacity:.4}.sayim p{margin:2px 0}
 .sacBoy{display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px;align-items:center}.sacBoy input{width:100%;text-align:right}
 .artik{display:flex;align-items:center;gap:4px;margin:4px 0}.artik label{flex:1;min-width:0;display:flex;gap:8px;align-items:center}.artik span{min-width:0;overflow-wrap:anywhere}.artik button{padding:4px 8px}.artik small.kotu{color:#b01e1e}
 .sacSec{flex-wrap:wrap;margin-bottom:6px}.sacSec button{flex:0 1 auto;padding:6px 10px}

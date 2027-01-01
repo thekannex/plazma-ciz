@@ -57,7 +57,7 @@ export class Hazirlik {
   async #uret(e) {
     const u = (i) => this.pk.uret(i); if (!this.yer?.var_) return hazirla(this.belge.sekiller, e.recete, e.ayar, u);
     if (!e.recete) return { engel: 'Önce sac seç', konturlar: [] }; const y = await this.yer.kesim(e.recete, e.ayar); if (y.engel) return y;
-    const s = await hazirla(y.sekiller, e.recete, e.ayar, u, y.sac); return s.engel ? s : { ...s, uyarilar: [...y.not, ...s.uyarilar], sac: y.bilgi, kaynak: new Map(y.sekiller.map((q) => [q.id, q.kaynak])) };
+    const s = await hazirla(y.sekiller, e.recete, e.ayar, u, y.sac); return s.engel ? s : { ...s, uyarilar: [...y.not, ...s.uyarilar], sac: { ...y.bilgi, kesim: y.kayit(s.kesimler) }, kaynak: new Map(y.sekiller.map((q) => [q.id, q.kaynak])) };
   }
   #yol(s) {
     const y = { kerf: s.recete.kerf, delik: new Path2D(), dis: new Path2D(), giris: new Path2D(), noktalar: [] };

@@ -119,3 +119,28 @@ Sürüm 0.5.4 (30 Aralık 2026): 3 Kesim'de seçilen kesim yolu silinir ("Bu yol
 - 0.5.3 ve öncesi bu işareti bilmez: aynı dosyada silinen yolu keser.
 - Denetim: birim 189/189, paketteki pencere testi 82/82, eski işlerin G-code'u bayt bayt aynı. Gerçek makinede denenmedi.
 - 0.5.3 ile ağ araması sahte kartla (kapı 80, Mac'in kendi adresi) denendi: buldu ve bağlandı. Gerçek kartla denenmedi.
+
+Sürüm 0.5.5 (1 Ocak 2027): 4 Makine'de yarım kalan kesim kutusuna "Yarım kalan sacı kullan".
+- Kesime başlarken sacın şekli ve hangi kesimin hangi parçanın hangi çizgisi olduğu kesim kaydına yazılır (`meta.sac.kesim`). Düğme, sacı kesilmiş yerleriyle (`dolu`) rafa koyar, sac olarak seçer, adetleri hâlâ gereken parçalara indirir.
+- Dolu yere yerleştirmede, elle taşımada ve G-code hazırlarken ayrı ayrı bakılır. Dolu yere uzaklık parça aralığıdır (kenar payı değil): dokunulmamış parçanın yeri yine kullanılabilsin.
+- Ruling: kesilen çizginin içi bütünüyle dolu sayılır, yarım kesilen de — parça düşmüş ya da yerinden oynamış olabilir — biraz sac boşa gider
+- Ruling: durduğu yer kesin değilse sıradaki çizgi de dolu sayılır; yeri kullanıcı seçtiyse "başlanmış olabilir" işaretli gelir — eski kesiğin üstüne kesmesin — bir parçalık yer boşa gidebilir
+- Ruling: sac kullanılınca eski kesime devam edilemez, yerleşim geri alınamaz — iki iş aynı sacı istemesin — vazgeçen parçaları yeniden yerleştirir
+- Ruling: düğme yalnız makineye bağlıyken ve yerleştirilmiş işte çıkar — bağlantı yokken kart hâlâ kesiyor olabilir; yerleşimsiz işte sacın ölçüsü bilinmez — yok
+- 0.5.4 ve öncesinde başlamış kesimde düğme çıkmaz. Eski sürüm rafı açarsa kesik yerleri bilmez, sacı boş sanar.
+- Denetim: birim 196/196, paketteki pencere testi 83/83, eski işlerin G-code'u bayt bayt aynı. Gerçek makinede denenmedi.
+
+Sürüm 0.5.6 (1 Ocak 2027): 2 Yerleşim'de "Yerleştirme yönü": başlangıç köşesi (`ayar.bas`) ve önce hangi eksen boyunca dizileceği (`ayar.dizi`). Sacın dışındaki mor ok gösterir.
+- Hata: sıfır ön sağdayken yerleştirme arka sağdan başlıyordu (yalnız sağ/sol'a bakılıp yarım tur çevriliyordu; arka solda da ön soldan başlıyordu). Artık seçim yoksa gerçek sıfır köşesinden başlar.
+- Motor değişmedi: sac ve parçalar çevrilip ya da birlikte aynalanıp verilir, sonuç geri çevrilir. Parça aynalı kesilmez.
+- Ruling: köşe seçilince kesim sırası da o köşeden başlar — ekrandaki 1 numara seçilen köşede olsun — sıfırdan ilk parçaya boşta yol uzayabilir
+- Ruling: iş sıfırı bu seçimden etkilenmez — makinedeki sıfırlama alışkanlığı değişmesin — yok
+- Denetim: birim 199/199 (8 yön × 3 döndürme), paketteki pencere testi 84/84, eski işlerin G-code'u bayt bayt aynı.
+
+Sürüm 0.5.7 (1 Ocak 2027): 2 Yerleşim'de parça başına "Sacı doldur" (`yerlesim.doldur`, `motor/yerles.js` `doldurYerles`).
+- Tek işaretli: sığdığı kadar. Birden çok işaretli: adetler oran; en çok takım aranır, kalan boşluğa hangisi sığarsa eklenir. İşaretsizler yazılan adet kadar, önce onlar.
+- Ruling: doldururken her sac bir kez kullanılır, yeni sac açılmaz — "bu sacı doldur" isteniyor — çok sac isteyen adet yazar
+- Ruling: artan boşluk doldurulunca son sayı orandan biraz sapabilir — boş yer kalmasın — tam oran isteyen fazlayı ayırır
+- Ruling: en çok 999 kopya, arama süresi sınırlı; sonuç "bulunan en iyi", kanıtlanmış en çok değil
+- Ölçüm (1500 × 3000, kullanıcının isofix çizimi, aralık 5, kenar 10, döndürme 90): 75 isofix 17 sn; isofix + 100×60 plaka (oran 1:1) 75 + 80, 15 sn; 5 isofix + kalanı plaka 471, 25 sn. Denetim hatasız.
+- Denetim: birim 204/204, paketteki pencere testi 85/85, eski işlerin G-code'u bayt bayt aynı.

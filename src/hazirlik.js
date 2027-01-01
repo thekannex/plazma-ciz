@@ -27,7 +27,7 @@ export function bekletici(gcode, blok, sn) {
 }
 
 // uret: (istek) → Promise<{gcode, uyarilar, kayma}>
-// sac: saca yerleştirilmiş iş { halka, sifir: [x, y], nokta, bekle }. Şekillerde `blok` parça sırasıdır. nokta: sıfır sacın köşesi değil, artığın ilk noktası
+// sac: saca yerleştirilmiş iş { halka, dolu, sifir: [x, y], nokta, bekle }. dolu: sacın kesilmiş yerleri. Şekillerde `blok` parça sırasıdır. nokta: sıfır sacın köşesi değil, artığın ilk noktası
 export async function hazirla(sekiller, recete, ayar, uret, sac = null) {
   const a = ayarDogrula(ayar); if (a) return engel(a);
   if (!recete) return engel('Önce sac seç');
@@ -74,6 +74,7 @@ export async function hazirla(sekiller, recete, ayar, uret, sac = null) {
     if (sasan >= 0 || new Set(kaynak).size !== n0) return engel('G-code denetimden geçmedi: ' + (sasan + 1) + '. kesim kendi çizgisini izlemiyor');
     // Kesimin izi (yarım kerf payıyla) sacın içinde kalmalı
     if (sac) { const T = yollar.map((y, i) => (!y.every((p) => icinde(p, sac.halka)) || [...yakinCiftler([{ pts: sac.halka, closed: true }, { pts: y, closed: false }], kaynak[i].recete.kerf / 2 - 0.08)].length ? i : -1)).filter((i) => i >= 0); if (T.length) return engel(`${T.length} kesim sacın dışına taşıyor. Yeniden yerleştir ya da parçayı içeri al.`, T.map((i) => ({ kontur: { pts: yollar[i], closed: false } }))); }
+    if (sac?.dolu?.length) { const D = sac.dolu.map((pts) => ({ pts, closed: true, b: kutu([{ pts }]) })), T = yollar.flatMap((y, i) => { const b = kutu([{ pts: y }]), r = kaynak[i].recete.kerf / 2 - 0.08, l = D.filter((q) => q.b[0] <= b[2] + r && q.b[2] >= b[0] - r && q.b[1] <= b[3] + r && q.b[3] >= b[1] - r); return l.length && (l.some((q) => icinde(y[0], q.pts)) || [...yakinCiftler([...l, { pts: y, closed: false }], r)].some((c) => c.endsWith(',' + l.length))) ? [i] : []; }); if (T.length) return engel(`${T.length} kesim sacın daha önce kesilmiş yerine giriyor. Yeniden yerleştir.`, T.map((i) => ({ kontur: { pts: yollar[i], closed: false } }))); }
     // Torcun ortası her çizgiden yarım kerf uzakta kalmalı (0,08 mm: yay ve çokgen yaklaştırma payı)
     const degen = new Set(), c0 = cevre.length;
     for (const kerf of new Set(kaynak.map((o) => o.recete.kerf))) for (const q of yakinCiftler([...cevre.map((o) => o.kontur), ...yollar.map((pts) => ({ pts, closed: false }))], kerf / 2 - 0.08)) { const [i, j] = q.split(',').map(Number); if (i < c0 && j >= c0 && kaynak[j - c0].recete.kerf === kerf) degen.add(j - c0); }

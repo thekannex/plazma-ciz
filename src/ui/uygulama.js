@@ -356,7 +356,7 @@ function masaBoyu() { const E = me?.m.eksen; if (E?.x && E?.y) { const m = [E.x.
     kayitAcik = sonKorunuyor;
     hz = new Hazirlik({ kok: $('kesimPanel'), belge, tuval, pk, ayar, receteler, bildir, makineye: () => adimSec(3) });
     me = new MakineEkrani({ kok: $('makinePanel'), dur: $('dur'), uyari: $('uyari'), pencere: $('pencere'), makine: new Makine({ ag: pk.ag }), belge, tuval, bildir, hz: () => hz, uyanik: pk.uyanik, surum: pk.surum, gdepo: new GDepo(gler, (t) => pk.yaz('gcodelar', t), (e) => bildir('Son dosyalar saklanamadı: ' + e.message, true)), gcodeSec: async () => { const d = await pk.ac('gcode'); return d && { ad: d.ad, metin: new TextDecoder().decode(d.veri) }; } }); hz.degisince = () => me.guncelle();
-    yer_ = me.yer = new YerlesimEkrani({ kok: $('yerlesimPanel'), belge, tuval, pk, raf: new Raf(artiklar, (t) => pk.yaz('artiklar', t)), hz, bildir, kesime: () => adimSec(2), sor: (...q) => me.sor(...q), masa: masaBoyu, ekle: async () => { const s = belge.surum; await ac(); if (belge.surum !== s && !/class="kotu"/.test(panel.not)) adimSec(4); } });
+    yer_ = me.yer = new YerlesimEkrani({ kok: $('yerlesimPanel'), belge, tuval, pk, raf: new Raf(artiklar, (t) => pk.yaz('artiklar', t)), hz, bildir, kesime: () => adimSec(2), yerlesime: () => adimSec(4), sor: (...q) => me.sor(...q), masa: masaBoyu, ekle: async () => { const s = belge.surum; await ac(); if (belge.surum !== s && !/class="kotu"/.test(panel.not)) adimSec(4); } });
     $('receteler').onclick = () => hz.recetePenceresi($('pencere')); $('ayarlar').onclick = () => hz.ayarPenceresi($('pencere'));
     baslik(); aracSec('sec'); tuval.boyut(); tuval.sigdir();
     if (!ayar.kose) hz.ayarPenceresi($('pencere'), true);

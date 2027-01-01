@@ -316,12 +316,21 @@ export class MakineEkrani {
   #ornek() { const i = this.#isAl(), s = this.m.session?.status; if (i && s?.state === 'Run') i.iz.ornek(this.m.konum, s.sd, i.meta.altZ ?? 5); }
   async #devam(is) {
     const m = this.m, y = m.yarim, D = this.#y; if (!y) return;
-    if (is === 'yBirak') { if (await this.sor('Yarım kesim bırakılsın mı?', '<p>Bu kesime sonradan kaldığı yerden devam edilemez.</p>', 'Bırak', 'Geri')) m.yarimBirak(); } else if (is === 'yTamam') D.tamam = true; else if (is === 'ySec') { D.sec = true; D.kontur = y.kontur ?? 0; } else if (is === 'ySifir') m.sifirOnayla(); else if (is === 'yAci') m.aciOnayla(); else {
+    if (is === 'yBirak') { if (await this.sor('Yarım kesim bırakılsın mı?', '<p>Bu kesime sonradan kaldığı yerden devam edilemez.</p>', 'Bırak', 'Geri')) m.yarimBirak(); } else if (is === 'yTamam') D.tamam = true; else if (is === 'ySec') { D.sec = true; D.kontur = y.kontur ?? 0; } else if (is === 'ySifir') m.sifirOnayla(); else if (is === 'yAci') m.aciOnayla(); else if (is === 'yKalan') {
+      const q = this.#kalanYeri(y); if (q && await this.yer.yarimKullan(y.kayit.meta.sac, q.n, q.yarim, q.secim)) { m.yarimBirak(); this.yer.yerlesime(); this.bildir('Yarım kalan sac seçildi, gri yerler kesilmiş. "Yerleştir"e bas. Sacı ve sıfırı oynatma; oynadıysa sıfırı ve açıyı yeniden al.'); }
+    } else {
       const nokta = is === 'yNokta', k = D.sec ? D.kontur : y.kontur;
       const tamam = await this.sor('Kesim devam etsin mi?', `<p>${nokta ? 'Torç kaldığı noktada yeniden delip kesimi sürdürecek.' : `<b>${y.temel + k + 1}.</b> kontur baştan kesilecek, sonra sıradakiler.`} Çizimde sarı görünüyor.</p><p><b>Makinenin başında ol, kablolu acil stop elinin altında olsun.</b></p>`, 'Devam et');
       if (!tamam) return; this.#is = null; await m.devam(nokta ? 'point' : 'contour', k);
     }
   }
+
+  // Yarım kalan sac kullanılırsa: kaç çizgi kesilmiş, sıradakine başlanmış mı. Saca yerleştirilmiş iş değilse ya da yer seçilmediyse null
+  #kalanYeri(y) {
+    const d = this.#y, s = y.kayit.meta.sac?.kesim; if (!this.#sacliMi(y)) return null; if (y.bitmis && d.kontur === null) return { n: s.sira.length, yarim: false, secim: false };
+    const secim = y.belirsiz || d.sec || y.bitmis, k = secim ? d.kontur : y.kontur; return k === null ? null : { n: y.temel + k, yarim: secim || y.dur.kind !== 'between' || !y.dur.exact, secim };
+  }
+  #sacliMi(y) { const s = y.kayit.meta?.sac; return !!s?.kesim && !!s.halka && s.kesim.sira.length === y.temel + y.sayi; }
 
   // ---- görünüm ----
   #cizilen = new Map(); #aciOnce = null; #alarmOnce = false;
@@ -373,13 +382,13 @@ export class MakineEkrani {
   #yarimKutu(y) {
     const m = this.m, D = this.#y, birak = '<button data-is="yBirak">Bu kesimi bırak</button>'; if (D.id !== y.kayit.id) this.#y = { id: y.kayit.id, sec: false, kontur: null, tamam: false };
     const d = this.#y, bas = (ic) => `<div class="kutu"><h3>Kesim yarım kaldı</h3>${ic}</div>`; if (y.okunamadi) return bas(`<p>Kaydı okunamadı, buradan devam edilemez.</p>${birak}`);
-    const neden = `<p>${kacis(y.nedenMetni)}<br><span class="acik">${kacis(y.kayit.meta.fileName ?? '')}, ${y.temel + y.sayi} kontur</span></p>`; if (!m.bagli) return bas(neden + '<p>Devam etmek için makineye bağlan.</p>' + birak);
+    const neden = `<p>${kacis(y.nedenMetni)}<br><span class="acik">${kacis(y.kayit.meta.fileName ?? '')}, ${y.temel + y.sayi} kontur</span></p>`; if (!m.bagli) return bas(neden + '<p>Devam etmek ya da kalan sacı kullanmak için makineye bağlan.</p>' + birak);
     if (y.bakilacak && !y.belirsiz && !d.tamam && !d.sec) return bas(neden + `<p>Son kayıt: <b>${y.temel + y.kontur + 1}. kontur${y.yuzde != null ? ', %' + y.yuzde : ''}</b> (çizimde sarı). Saca bak: kesik orada mı bitiyor?</p><button class="ana" data-is="yTamam">Evet, orada</button><button data-is="ySec">Hayır, konturu ben seçeyim</button>${birak}`);
     const sec = y.belirsiz || d.sec || y.bitmis, k = sec ? d.kontur : y.kontur, engel = k === null ? null : y.engel(k), noktaEngel = y.noktadan ? y.engel(y.dur.contour) : null, kay = m.sifirKaydi, l = m.kontroller(null).filter((q) => !q.ok), aci = m.aciKaydi, acik = !l.length && !kay && !aci;
     return bas(neden + (y.bitmis ? '<p>Bütün konturlar kesilmiş görünüyor. Öyleyse kesimi bırak.</p>' : sec ? '<p>Saca bak, <b>kesilmemiş ilk konturu</b> seç. Çizimde sarı görünür.</p>' : `<p>Kaldığı yer: <b>${y.temel + y.kontur + 1}. kontur${y.yuzde != null ? ', %' + y.yuzde : ''}</b></p>`)
       + (sec ? `<select id="yKontur" aria-label="Kontur" style="width:100%"><option value="" disabled${k === null ? ' selected' : ''}>Kontur seç…</option>${Array.from({ length: y.sayi }, (_, i) => `<option value="${i}"${i === k ? ' selected' : ''}>${y.temel + i + 1}. kontur</option>`).join('')}</select>` : '')
       + (engel ? `<p class="kotu">${kacis(engel)}</p>` : '') + (kay ? `<p class="kotu">İş sıfırı kesim başladığındaki yerde değil: X ${kisa(kay[0])}, Y ${kisa(kay[1])} mm fark var.</p><button data-is="ySifir">Sıfır doğru, böyle devam</button>` : '') + (aci ? `<p class="kotu">Kesim ${fmtDeg(aci.eski)}° sac açısıyla başladı, şimdi ${fmtDeg(aci.yeni)}°. Kalanı <b>eski açıyla</b> kesilir: sac yerinden oynadıysa devam etme.</p><button data-is="yAci">Sac oynamadı, eski açıyla devam</button>` : '') + (l.length ? this.#kontrolListe(l) : '')
-      + (!sec && y.noktadan ? `<button class="ana" data-is="yNokta"${acik && !noktaEngel ? '' : ' disabled'}>Kaldığı noktadan devam</button>` : '') + `<button class="${sec || !y.noktadan ? 'ana' : ''}" data-is="yKonturdan"${acik && k !== null && !engel ? '' : ' disabled'}>Konturun başından devam</button>` + (sec ? '' : '<button data-is="ySec">Başka kontur seç</button>') + birak);
+      + (!sec && y.noktadan ? `<button class="ana" data-is="yNokta"${acik && !noktaEngel ? '' : ' disabled'}>Kaldığı noktadan devam</button>` : '') + `<button class="${sec || !y.noktadan ? 'ana' : ''}" data-is="yKonturdan"${acik && k !== null && !engel ? '' : ' disabled'}>Konturun başından devam</button>` + (sec ? '' : '<button data-is="ySec">Başka kontur seç</button>') + (this.#sacliMi(y) ? `<button data-is="yKalan"${this.#kalanYeri(y) ? '' : ' disabled'} title="Kesilen yerler dolu sayılır, parçalar boş yerlere yeniden yerleştirilir">Yarım kalan sacı kullan</button>` : '') + birak);
   }
   // Boyamadan önce: çizim sac açısıyla dönük mü, makinedeki dosya yüzünden gizli mi
   gorunum(t) {

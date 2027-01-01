@@ -1,7 +1,7 @@
 {
   "name": "plazma-ciz",
   "productName": "Plazma Çiz",
-  "version": "0.5.4",
+  "version": "0.5.7",
   "private": true,
   "type": "module",
   "main": "ana.cjs",

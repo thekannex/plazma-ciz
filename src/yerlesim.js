@@ -7,7 +7,10 @@ import { kont, topKutu } from './belge.js';
 import { girisYeri, ozel } from './sekilayar.js';
 import { hazirla } from './hazirlik.js';
 
-export const YER_AYAR = { bosluk: 5, pay: 10, don: 90, bekle: 0, sira: 'yakin' };
+export const YER_AYAR = { bosluk: 5, pay: 10, don: 90, bekle: 0, sira: 'yakin', bas: 'oto', dizi: 'y' };
+export const BASLAR = ['oto', 'fl', 'fr', 'bl', 'br'], DIZILER = ['y', 'x'];
+// Dizmenin başladığı köşe: seçilmediyse sıfır köşesi
+export const basKose = (ayar, kose) => (ayar.bas && ayar.bas !== 'oto' ? ayar.bas : kose ?? 'fl');
 export const DON = [[0, 'Yok'], [90, '90° ve düz oturan açı'], [15, 'Serbest']], BEKLE = [0, 5, 10, 20, 30], SIRA = [['yakin', 'En yakın parça'], ['atla', 'Atlayarak (sac az ısınır)']];
 const KOPYA = 1000000, y3 = (v) => Math.round(v * 1000) / 1000;
 
@@ -76,12 +79,20 @@ const degiyor = (a, b, d) => a[0] - d <= b[2] && b[0] - d <= a[2] && a[1] - d <=
 
 // Yerleştirme motorundan bağımsız denetim: parçalar üst üste binmez, araları en az `bosluk`; parça ve girişi sacın içinde, kenardan en az `pay`;
 // hiçbir giriş bir parçanın malzemesinde değil. yalniz: yalnız bu kopyayı ilgilendirenler. → Map(sıra → neden)
-export function denetle(l, halka, { bosluk, pay }, yalniz = null) {
+// dolu: sacın daha önce kesilmiş yerleri; onlara da `bosluk` kadar uzak durulur
+export function denetle(l, halka, { bosluk, pay }, yalniz = null, dolu = null) {
   const kotu = new Map(), de = (i, m) => { if (!kotu.has(i)) kotu.set(i, m); }, d = bosluk - 1e-3, e = pay - 1e-3, dik = dikMi(halka), S = kutu([{ pts: halka }]);
   const bakilan = l.map((_, i) => i).filter((i) => yalniz === null || i === yalniz || degiyor(l[i].b, l[yalniz].b, d));
   const ks = [], sahip = []; for (const i of bakilan) for (const k of [...l[i].ks, ...l[i].gs.map((pts) => ({ pts: pts.length > 1 ? pts : [pts[0], pts[0]], closed: false }))]) { ks.push(k); sahip.push(i); }
   for (const c of yakinCiftler(ks, d)) { const [a, b] = c.split(',').map((q) => sahip[q]); if (a !== b) { de(a, 'Başka parçaya değiyor'); de(b, 'Başka parçaya değiyor'); } }
   for (const i of bakilan) for (const j of bakilan) { if (i === j || !degiyor(l[i].b, l[j].b, 0)) continue; if ([...l[i].ks.map((k) => k.pts[0]), ...l[i].gs.map((g) => g[0])].some((p) => malzemede(p, l[j].ks))) { de(i, 'Başka parçanın üstünde'); de(j, 'Başka parçayla üst üste'); } }
+  if (dolu?.length) {
+    const D = dolu.map((pts) => ({ pts, closed: true, b: kutu([{ pts }]) }));
+    for (const i of bakilan) {
+      const y = D.filter((q) => degiyor(l[i].b, q.b, d)); if (!y.length) continue; const q = [...y, ...l[i].ks, ...l[i].gs.map((pts) => ({ pts: pts.length > 1 ? pts : [pts[0], pts[0]], closed: false }))], n = y.length;
+      if ([...l[i].ks.map((k) => k.pts[0]), ...l[i].gs.map((g) => g[0])].some((p) => y.some((k) => icinde(p, k.pts))) || y.some((k) => malzemede(k.pts[0], l[i].ks)) || [...yakinCiftler(q, d)].some((c) => { const [a, b] = c.split(',').map(Number); return (a < n) !== (b < n); })) de(i, 'Kesilmiş yere geliyor');
+    }
+  }
   for (const i of bakilan) {
     if (l[i].gs.some((g) => malzemede(g[0], l[i].ks))) de(i, 'Girişi kendi üstünde');
     const b = l[i].b; if (dik) { if (b[0] < S[0] + e || b[1] < S[1] + e || b[2] > S[2] - e || b[3] > S[3] - e) de(i, 'Sacdan taşıyor'); continue; }
@@ -91,9 +102,10 @@ export function denetle(l, halka, { bosluk, pay }, yalniz = null) {
   return kotu;
 }
 // İstenen adet ile konan + sığmayan aynı mı. → fazla ya da eksik olan parçalar
-export function adetDenetle(sonuc, adet) {
+// doldur: sacı dolduran parçalar; onların sayısı serbesttir
+export function adetDenetle(sonuc, adet, doldur = []) {
   const n = {}; for (const y of [...sonuc.saclar.flatMap((s) => s.yer), ...sonuc.sigmayan]) n[y.p] = (n[y.p] ?? 0) + 1;
-  return [...new Set([...Object.keys(n), ...Object.keys(adet)])].filter((k) => (n[k] ?? 0) !== (adet[k] ?? 0));
+  return [...new Set([...Object.keys(n), ...Object.keys(adet)])].filter((k) => !doldur.includes(Number(k)) && (n[k] ?? 0) !== (adet[k] ?? 0));
 }
 
 // ---- sıra ----
@@ -111,7 +123,8 @@ export function otoSira(l, bas, tur = 'yakin') {
 }
 
 // ---- kesime ----
-export function sifirYeri(sac, kose) { if (sac.nokta) return [0, 0]; const b = kutu([{ pts: sac.halka }]); return [kose?.[1] === 'r' ? b[2] : b[0], kose?.[0] === 'b' ? b[3] : b[1]]; }
+export const sifirYeri = (sac, kose) => (sac.nokta ? [0, 0] : koseYeri(sac, kose));
+export function koseYeri(sac, kose) { const b = kutu([{ pts: sac.halka }]); return [kose?.[1] === 'r' ? b[2] : b[0], kose?.[0] === 'b' ? b[3] : b[1]]; }
 // Sacdaki kopyalar, çizim şekli olarak. `kaynak`: çizimde hangi şekillerden geldi (şekle özel ayar onlara yazılır), `blok`: kaçıncı parça
 export function sacSekilleri(sac, parcalar, girisler) {
   const m = new Map(parcalar.map((p) => [p.key, p])); let id = KOPYA;
@@ -132,19 +145,50 @@ export function rafBicimi(h, kose = 'fl') {
   const z = [kose?.[1] === 'r' ? b[2] : b[0], kose?.[0] === 'b' ? b[3] : b[1]], n = h.reduce((e, p, i) => (uzak(p, z) < uzak(h[e], z) - 1e-9 ? i : e), 0), p0 = h[n]; return { halka: [...h.slice(n), ...h.slice(0, n)].map((p) => [y3(p[0] - p0[0]), y3(p[1] - p0[1])]), nokta: true };
 }
 
+// ---- yarım kalan sac ----
+// Çizgiyi en çok t kadar saptırarak seyreltir (kayıt ve raf şişmesin)
+function seyrelt(pts, t = 0.05) {
+  const al = new Set([0, pts.length - 1]), is = [[0, pts.length - 1]];
+  while (is.length) { const [a, b] = is.pop(), A = pts[a], B = pts[b], x = B[0] - A[0], y = B[1] - A[1], u = x * x + y * y; let e = -1, m = t; for (let i = a + 1; i < b; i++) { const p = pts[i], k = u ? Math.max(0, Math.min(1, ((p[0] - A[0]) * x + (p[1] - A[1]) * y) / u)) : 0, q = Math.hypot(p[0] - A[0] - k * x, p[1] - A[1] - k * y); if (q > m) { m = q; e = i; } } if (e > 0) { al.add(e); is.push([a, e], [e, b]); } }
+  const l = [...al].sort((a, b) => a - b).map((i) => [y3(pts[i][0]), y3(pts[i][1])]); return l.length > 2 ? l : pts;
+}
+// Kesimle birlikte saklanır: hangi kesim hangi parçanın hangi çizgisi. Parça şekli bir kez yazılır, kopyalar yalnız yeriyle
+// → { yer, cizgi: { key: [[x,y]…][] }, giris: { key: yol[] }, sira: [[kaçıncı parça, kaçıncı çizgi], …], kerf }
+export function kesimKaydi(yer, parcalar, girisler, sekiller, kesimler, kerf) {
+  const cizgi = {}, giris = {}, bas = {}, m = new Map();
+  for (const p of parcalar) { let n = 0; bas[p.key] = p.sekiller.map((s) => { const o = n; n += kont(s).length; return o; }); cizgi[p.key] = p.sekiller.flatMap((s) => kont(s)).map((k) => seyrelt(k.pts.map(([x, y]) => [x - p.b[0], y - p.b[1]]))); giris[p.key] = cizgi[p.key].map(() => null); for (const g of girisler[p.key]) giris[p.key][bas[p.key][g.i] + g.no] = g.yol; }
+  const ilk = new Map(); for (const s of sekiller) { if (!ilk.has(s.blok)) ilk.set(s.blok, s.id); m.set(s.id, [s.blok, s.id - ilk.get(s.blok)]); }
+  return { yer, cizgi, giris, kerf, sira: kesimler.map((k) => { const [blok, i] = m.get(k.sekilId); return [blok, bas[yer[blok].p][i] + k.konturNo]; }) };
+}
+// Noktaları saran dışbükey çokgen, r kadar genişletilmiş
+function saran(yol, r) {
+  const p = yol.flatMap(([x, y]) => Array.from({ length: 8 }, (_, i) => { const a = ((i + 0.5) * Math.PI) / 4, q = r / Math.cos(Math.PI / 8); return [y3(x + q * Math.cos(a)), y3(y + q * Math.sin(a))]; })).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const yari = (l) => { const o = []; for (const c of l) { while (o.length > 1) { const a = o.at(-2), b = o.at(-1); if ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 1e-9) break; o.pop(); } o.push(c); } o.pop(); return o; }; return [...yari(p), ...yari([...p].reverse())];
+}
+// Kesim n. çizgide kaldıysa (ilk n çizgi kesilmiş; `yarim`: n. çizgiye de başlanmış) sacın dolu yerleri ve hâlâ gereken parçalar.
+// Kesilen çizginin içi bütünüyle dolu sayılır; yarım kesilen de öyle. → { dolu: [[x,y]…][], kalan: { key: adet }, biten, yarimParca }
+export function yarimSac(kayit, n, yarim, eskiDolu = []) {
+  const { yer, cizgi, giris, sira, kerf } = kayit, kes = sira.slice(0, n + (yarim ? 1 : 0)), halka = [], iz = [];
+  for (const [blok, j] of kes) { const y = yer[blok], g = giris[y.p][j]; halka.push(cizgi[y.p][j].map((p) => cevirNokta(p, y).map(y3))); if (g && !g.every((p) => icinde(p, cizgi[y.p][j]))) iz.push(saran(g.map((p) => cevirNokta(p, y)), kerf / 2)); }
+  const hepsi = [...eskiDolu, ...halka], dis = hepsi.filter((h, i) => !hepsi.some((q, k) => k !== i && icinde(h[0], q))), dolu = [...dis, ...iz.filter((h) => !dis.some((q) => h.every((p) => icinde(p, q))))];
+  const son = yer.map(() => -1); sira.forEach(([blok], i) => { son[blok] = i; }); const kalan = {}, bas = new Set(kes.map(([blok]) => blok)); let biten = 0, yarimParca = 0;
+  yer.forEach((y, i) => { if (son[i] < n) biten++; else { kalan[y.p] = (kalan[y.p] ?? 0) + 1; if (bas.has(i)) yarimParca++; } }); return { dolu, kalan, biten, yarimParca };
+}
+export const doluMu = (l) => Array.isArray(l) && l.length <= 5000 && l.every((h) => Array.isArray(h) && h.length >= 3 && h.length <= 20000 && h.every(noktaMi));
+
 // ---- dosya ----
 const sayi = (v, a, b) => Number.isFinite(v) && v >= a && v <= b, noktaMi = (p) => Array.isArray(p) && p.length === 2 && p.every((v) => sayi(v, -1e5, 1e5));
 export const halkaMi = (h) => Array.isArray(h) && h.length >= 3 && h.length <= 500 && h.every(noktaMi) && alan(h) > 1;
 export function yerlesimOku(v) {
   const kotu = () => { throw new Error('Çizim dosyası bozuk (yerleşim)'); }; if (v === undefined || v === null) return null; if (typeof v !== 'object' || Array.isArray(v)) kotu();
-  const a = { ...YER_AYAR, ...v.ayar }; if (!sayi(a.bosluk, 0, 200) || !sayi(a.pay, 0, 500) || !DON.some(([d]) => d === a.don) || !BEKLE.includes(a.bekle) || !SIRA.some(([s]) => s === a.sira)) kotu();
-  const o = { ayar: a, adet: {}, sac: v.sac ?? { w: 1500, h: 1000 }, artik: v.artik ?? [], yeniSac: v.yeniSac !== false, no: v.no ?? 0, sonuc: null };
-  if (!sayi(o.sac.w, 20, 20000) || !sayi(o.sac.h, 20, 20000) || !Array.isArray(o.artik) || !o.artik.every((i) => typeof i === 'string')) kotu();
+  const a = { ...YER_AYAR, ...v.ayar }; if (!sayi(a.bosluk, 0, 200) || !sayi(a.pay, 0, 500) || !DON.some(([d]) => d === a.don) || !BEKLE.includes(a.bekle) || !SIRA.some(([s]) => s === a.sira) || !BASLAR.includes(a.bas) || !DIZILER.includes(a.dizi)) kotu();
+  const o = { ayar: a, doldur: v.doldur ?? [], adet: {}, sac: v.sac ?? { w: 1500, h: 1000 }, artik: v.artik ?? [], yeniSac: v.yeniSac !== false, no: v.no ?? 0, sonuc: null };
+  if (!sayi(o.sac.w, 20, 20000) || !sayi(o.sac.h, 20, 20000) || !Array.isArray(o.doldur) || !o.doldur.every(Number.isInteger) || !Array.isArray(o.artik) || !o.artik.every((i) => typeof i === 'string')) kotu();
   for (const [k, n] of Object.entries(v.adet ?? {})) { if (!/^\d+$/.test(k) || !Number.isInteger(n) || n < 0 || n > 999) kotu(); o.adet[k] = n; }
   const s = v.sonuc; if (!s) return o; const yerMi = (y) => y && typeof y.p === 'number' && [y.deg, y.dx, y.dy].every((q) => sayi(q, -1e5, 1e5));
   if (!s.oz || !sayi(s.oz.bosluk, 0, 200) || !sayi(s.oz.pay, 0, 500)) kotu();
   if (typeof s.imza !== 'string' || !Array.isArray(s.saclar) || !s.saclar.length || !Array.isArray(s.sigmayan) || !s.girisler || typeof s.girisler !== 'object') kotu();
-  for (const q of s.saclar) if (!halkaMi(q.halka) || !Array.isArray(q.yer) || !q.yer.every((y) => yerMi(y) && Array.isArray(s.girisler[y.p]))) kotu();
+  for (const q of s.saclar) if (!halkaMi(q.halka) || (q.dolu && !doluMu(q.dolu)) || !Array.isArray(q.yer) || !q.yer.every((y) => yerMi(y) && Array.isArray(s.girisler[y.p]))) kotu();
   for (const g of Object.values(s.girisler).flat()) if (!g || !Number.isInteger(g.i) || !Number.isInteger(g.no) || !noktaMi(g.giris) || !Array.isArray(g.yol) || !g.yol.length || !g.yol.every(noktaMi)) kotu();
   if (!Number.isInteger(o.no) || !s.saclar[o.no]) o.no = 0; o.sonuc = s; return o;
 }

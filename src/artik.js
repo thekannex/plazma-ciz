@@ -1,14 +1,14 @@
 // Artık rafı: elde kalan sac parçaları. Bu bilgisayarda, artiklar.json içinde durur.
-// Artık = { id, ad, malzeme, kalinlik, halka: [[x,y]…], nokta, tarih }. nokta: sıfır, sacın köşesi değil halkanın ilk noktası (torçla ölçülen ya da eğri kenarlı artık)
+// Artık = { id, ad, malzeme, kalinlik, halka: [[x,y]…], nokta, tarih, dolu? }. dolu: yarım kalan sacın kesilmiş yerleri. nokta: sıfır, sacın köşesi değil halkanın ilk noktası (torçla ölçülen ya da eğri kenarlı artık)
 import { kutu, alan } from './geo/sekil.js';
 import { coz } from './geo/analiz.js';
-import { halkaMi, rafBicimi } from './yerlesim.js';
+import { halkaMi, doluMu, rafBicimi } from './yerlesim.js';
 
 const metin = (v, n) => String(v ?? '').trim().slice(0, n), kalin = (v) => (Number.isFinite(v) && v > 0 && v < 200 ? v : null);
 export const artikBoyu = (a) => { const b = kutu([{ pts: a.halka }]); return [b[2] - b[0], b[3] - b[1]]; };
 export function artikOku(v) {
   if (!Array.isArray(v)) throw new Error('Artık listesi bozuk'); const g = new Set();
-  return v.map((a) => { if (!a || typeof a.id !== 'string' || g.has(a.id) || !halkaMi(a.halka)) throw new Error('Artık listesi bozuk'); g.add(a.id); return { id: a.id, ad: metin(a.ad, 60) || 'Artık', malzeme: metin(a.malzeme, 40), kalinlik: kalin(a.kalinlik), halka: a.halka, nokta: !!a.nokta, tarih: metin(a.tarih, 30) }; });
+  return v.map((a) => { if (!a || typeof a.id !== 'string' || g.has(a.id) || !halkaMi(a.halka) || (a.dolu && !doluMu(a.dolu))) throw new Error('Artık listesi bozuk'); g.add(a.id); return { id: a.id, ad: metin(a.ad, 60) || 'Artık', malzeme: metin(a.malzeme, 40), kalinlik: kalin(a.kalinlik), halka: a.halka, nokta: !!a.nokta, tarih: metin(a.tarih, 30), ...(a.dolu?.length ? { dolu: a.dolu } : {}) }; });
 }
 // Torçla ölçülen köşeler kesişmeyen, alanı olan bir çokgen mi. → hata metni ya da null
 export function halkaHatasi(pts) {
@@ -22,7 +22,7 @@ export class Raf extends EventTarget {
   // Önce diske yazılır: yazılamazsa liste değişmez
   async #yeni(l) { await this.yaz(JSON.stringify(l)); this.liste = l; this.dispatchEvent(new Event('change')); }
   #id() { let i = Date.now(); while (this.bul('a' + i)) i++; return 'a' + i; }
-  async ekle({ ad, malzeme = '', kalinlik = null, halka, nokta = false }) { const a = { id: this.#id(), ad: metin(ad, 60) || 'Artık', malzeme: metin(malzeme, 40), kalinlik: kalin(kalinlik), halka, nokta, tarih: new Date().toISOString() }; if (!halkaMi(halka)) throw new Error('Artığın şekli bozuk'); await this.#yeni([a, ...this.liste]); return a; }
+  async ekle({ ad, malzeme = '', kalinlik = null, halka, nokta = false, dolu = null }) { const a = { id: this.#id(), ad: metin(ad, 60) || 'Artık', malzeme: metin(malzeme, 40), kalinlik: kalin(kalinlik), halka, nokta, tarih: new Date().toISOString(), ...(dolu?.length ? { dolu } : {}) }; if (!halkaMi(halka) || (dolu && !doluMu(dolu))) throw new Error('Artığın şekli bozuk'); await this.#yeni([a, ...this.liste]); return a; }
   sil(id) { return this.bul(id) ? this.#yeni(this.liste.filter((a) => a.id !== id)) : Promise.resolve(); }
   duzelt(id, d) { return this.#yeni(this.liste.map((a) => (a.id === id ? { ...a, ad: metin(d.ad, 60) || a.ad, malzeme: metin(d.malzeme, 40), kalinlik: kalin(d.kalinlik) } : a))); }
   // Eski programın listesi (plazma-remnants.json) kopyalanır, aslına dokunulmaz. Daha önce alınanlar atlanır. → alınan sayısı
